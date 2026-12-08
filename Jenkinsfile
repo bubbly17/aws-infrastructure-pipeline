@@ -57,7 +57,20 @@ pipeline {
         stage('Terraform Plan') {
             steps {
                 dir("${TF_WORKING_DIR}") {
-                    sh 'terraform plan -input=false'
+                    sh '''
+                        set -e
+
+                        echo "Generating Terraform plan..."
+                        terraform plan -input=false -no-color -out=tfplan
+
+                        echo "======================================"
+                        echo "FULL TERRAFORM PLAN"
+                        echo "======================================"
+
+                        terraform show -no-color tfplan
+
+                        rm -f tfplan
+                    '''
                 }
             }
         }
