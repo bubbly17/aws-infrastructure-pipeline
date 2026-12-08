@@ -20,6 +20,7 @@ pipeline {
                     git --version
                     terraform version
                     aws --version
+                    python3 --version
                 '''
             }
         }
@@ -33,7 +34,7 @@ pipeline {
         stage('Terraform Init') {
             steps {
                 dir("${TF_WORKING_DIR}") {
-                    sh 'terraform init'
+                    sh 'terraform init -input=false'
                 }
             }
         }
@@ -63,13 +64,49 @@ pipeline {
                         echo "Generating Terraform plan..."
                         terraform plan -input=false -no-color -out=tfplan
 
+                        echo "Generating plan details..."
+                        terraform show -json tfplan > tfplan.json
+
+                        echo "======================================"
+                        echo "TERRAFORM CHANGE SUMMARY"
+                        echo "======================================"
+
+                        python3 - <<'PY'
+import json
+from collections import Counter
+
+with open("tfplan.json") as file:
+    plan = json.load(file)
+
+counts = Counter()
+
+for resource in plan.get("resource_changes", []):
+    actions = resource.get("change", {}).get("actions", [])
+
+    if "create" in actions:
+        counts["add"] += 1
+    if "update" in actions:
+        counts["change"] += 1
+    if "delete" in actions:
+        counts["destroy"] += 1
+
+print(f"Resources to add:     {counts['add']}")
+print(f"Resources to change:  {counts['change']}")
+print(f"Resources to destroy: {counts['destroy']}")
+
+if counts["destroy"] > 0:
+    print("WARNING: Destructive changes detected. Review before applying.")
+else:
+    print("No resource destructions proposed.")
+PY
+
                         echo "======================================"
                         echo "FULL TERRAFORM PLAN"
                         echo "======================================"
 
                         terraform show -no-color tfplan
 
-                        rm -f tfplan
+                        rm -f tfplan tfplan.json
                     '''
                 }
             }
