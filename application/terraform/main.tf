@@ -101,7 +101,7 @@ module "app_server" {
   source = "git::https://github.com/bubbly17/terraform-aws-modules.git//modules/ec2?ref=v1.0.0"
 
   name          = "${var.project_name}-app-server"
-  ami_id        = data.aws_ami.ubuntu.id
+  ami_id        = "ami-09f2a499503f06242"
   instance_type = "t3.micro"
 
   subnet_id = module.vpc.public_subnet_ids[0]
