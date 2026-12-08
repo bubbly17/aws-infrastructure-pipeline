@@ -61,6 +61,8 @@ pipeline {
                     sh '''
                         set -e
 
+                        trap 'rm -f tfplan tfplan.json' EXIT
+
                         echo "Generating Terraform plan..."
                         terraform plan -input=false -no-color -out=tfplan
 
@@ -71,8 +73,9 @@ pipeline {
                         echo "TERRAFORM CHANGE SUMMARY"
                         echo "======================================"
 
-                        python3 - <<'PY'
+python3 - <<'PY'
 import json
+import sys
 from collections import Counter
 
 with open("tfplan.json") as file:
@@ -95,9 +98,11 @@ print(f"Resources to change:  {counts['change']}")
 print(f"Resources to destroy: {counts['destroy']}")
 
 if counts["destroy"] > 0:
-    print("WARNING: Destructive changes detected. Review before applying.")
-else:
-    print("No resource destructions proposed.")
+    print("ERROR: Destructive changes detected!")
+    print("Stopping pipeline. Manual review is required.")
+    sys.exit(1)
+
+print("Safety check passed. No resource destructions proposed.")
 PY
 
                         echo "======================================"
@@ -105,8 +110,6 @@ PY
                         echo "======================================"
 
                         terraform show -no-color tfplan
-
-                        rm -f tfplan tfplan.json
                     '''
                 }
             }
