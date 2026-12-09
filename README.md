@@ -53,15 +53,25 @@ The infrastructure pipeline includes safety checks to reduce the risk of acciden
 
 These controls allow infrastructure changes to be reviewed before execution.
 
+
 ## Repository Structure
 
 ```text
 aws-infrastructure-pipeline/
 ├── application/
+│   └── terraform/
 ├── bootstrap/
+│   └── terraform/
 ├── state-bootstrap/
+│   └── terraform/
 ├── Jenkinsfile
+├── README.md
 └── .gitignore
+```
+
+- `application/terraform/` – Terraform configuration for application infrastructure.
+- `bootstrap/terraform/` – Terraform configuration for initial AWS setup.
+- `state-bootstrap/terraform/` – Terraform configuration for the remote state backend.
 
 ## Overall Project Architecture
 
