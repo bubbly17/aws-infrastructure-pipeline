@@ -62,3 +62,30 @@ aws-infrastructure-pipeline/
 ├── state-bootstrap/
 ├── Jenkinsfile
 └── .gitignore
+
+## Overall Project Architecture
+
+```mermaid
+flowchart TD
+    DEV[Developer] --> GH[GitHub Repositories]
+
+    GH --> P1[Jenkins - Infrastructure Pipeline]
+    GH --> P2[Jenkins - Configuration Pipeline]
+    GH --> P3[Jenkins - Deployment Pipeline]
+
+    P1 --> TF[Terraform]
+    TF --> AWS[AWS Infrastructure]
+
+    P2 --> ANS[Ansible]
+    ANS --> SSM1[AWS Systems Manager]
+    SSM1 --> EC2J[Jenkins EC2 Server]
+    SSM1 --> EC2A[Java Application EC2 Server]
+
+    P3 --> DOCKER[Build Docker Image]
+    DOCKER --> ECR[Amazon ECR]
+    ECR --> SSM2[AWS Systems Manager]
+    SSM2 --> EC2A
+
+    EC2A --> APP[Java Microservice]
+    APP --> API[API - Port 8080]
+```
